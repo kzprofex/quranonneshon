@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b6e4f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>কুরআন অন্বেষণ</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.json">
+
+  <!-- Kalpurush & Amiri Fonts -->
+  <link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Material Symbols Rounded -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" />
+  <!-- Marked.js for Markdown Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #0b6e4f;
+      --primary-dark: #07523b;
+      --primary-soft: #d7f2e6;
+      --primary-tint: #eefaf4;
+      --rose-soft: #fde2e7;
+      --rose-text: #e11d48;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --bg: #f6f8f7;
+      --card-bg: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Kalpurush', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* Mobile Edge-to-Edge Top Bar */
+    .mobile-header {
+      display: none;
+      background: var(--primary);
+      color: #ffffff;
+      height: 56px;
+      padding: 0 14px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 85;
+      box-shadow: 0 2px 8px rgba(11, 110, 79, 0.18);
+    }
+
+    .mobile-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-header-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .hdr-icon-btn {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .hdr-icon-btn:active {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Inline Mobile Search Strip */
+    .mobile-search-strip {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 56px;
+      z-index: 84;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .mobile-search-strip.open {
+      display: flex;
+    }
+
+    .mobile-search-input {
+      flex: 1;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14.5px;
+      outline: none;
+      background: #f9fafb;
+    }
+
+    .mobile-search-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .search-action-btn {
+      background: var(--primary);
+      border: none;
+      color: #ffffff;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .search-close-btn {
+      background: #f3f4f6;
+      border: none;
+      color: var(--text-main);
+      width: 36px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Desktop Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 245px;
+      background: var(--card-bg);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 95;
+      transition: transform 0.24s ease;
+    }
+
+    .brand-box {
+      padding: 4px 12px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+      display: inline-block;
+      position: relative;
+      padding-bottom: 6px;
+    }
+
+    .brand-title::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 24px;
+      height: 3px;
+      background: #e11d48;
+      border-radius: 4px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .side-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+
+    .side-btn:hover {
+      background: #f3f4f6;
+      color: var(--text-main);
+    }
+
+    .side-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .install-side-btn {
+      margin-top: auto;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 90;
+    }
+
+    .main-content {
+      margin-left: 245px;
+      flex: 1;
+      padding: 28px 32px 48px 32px;
+      max-width: calc(100% - 245px);
+    }
+
+    .content-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Install Banner on Mobile/Web */
+    .pwa-install-banner {
+      display: none;
+      background: #ffffff;
+      border: 1px solid #99d5bc;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 3px 10px rgba(11, 110, 79, 0.08);
+    }
+
+    /* Hero Daily Ayah Card */
+    .hero-ayah-card {
+      background: linear-gradient(135deg, #0b6e4f 0%, #075940 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: stretch;
+      gap: 22px;
+      box-shadow: 0 6px 18px rgba(11, 110, 79, 0.16);
+      margin-bottom: 18px;
+    }
+
+    .hero-meta {
+      min-width: 112px;
+      padding-right: 18px;
+      border-right: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero-meta .kicker {
+      font-size: 12.5px;
+      opacity: 0.88;
+      margin-bottom: 4px;
+    }
+
+    .hero-meta .surah-label {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+
+    .hero-meta .ayah-label {
+      font-size: 13.5px;
+      opacity: 0.92;
+      margin-bottom: 8px;
+    }
+
+    .hero-meta .accent-bar {
+      width: 24px;
+      height: 3px;
+      background: #fb7185;
+      border-radius: 4px;
+    }
+
+    .hero-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .hero-quote {
+      font-size: 18.5px;
+      line-height: 1.62;
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-link-btn {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    /* Feature Cards */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .feature-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 18px 16px 18px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 148px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .feature-card.ai-highlight {
+      background: var(--primary-tint);
+      border-color: #99d5bc;
+    }
+
+    .feature-card:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .feature-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .sq-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .sq-green { background: var(--primary-soft); color: var(--primary); }
+    .sq-rose { background: var(--rose-soft); color: var(--rose-text); }
+
+    .feature-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .feature-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Recent Reading Section */
+    .section-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-heading {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .see-all-link {
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .recent-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.025);
+    }
+
+    .recent-card:hover {
+      border-color: #a7f3d0;
+      background: #fbfffe;
+    }
+
+    .recent-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .recent-num-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-tint);
+      color: var(--primary);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .recent-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .recent-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--primary);
+      color: #ffffff;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 85;
+      box-shadow: 0 -2px 10px rgba(11, 110, 79, 0.2);
+    }
+
+    .bnav-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
+    .bnav-btn.active {
+      color: #ffffff;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Secondary Views & Components */
+    .panel-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .desktop-surah-search-wrap {
+      margin-bottom: 14px;
+    }
+
+    .surah-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .surah-row {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .surah-row:hover {
+      border-color: var(--primary);
+      background: var(--primary-tint);
+    }
+
+    .surah-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .surah-badge-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .surah-row h4 {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .surah-row p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .surah-ar {
+      font-family: 'Amiri', serif;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .reader-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .ayah-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      scroll-margin-top: 118px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .ayah-box.highlighted {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.16);
+    }
+
+    .ayah-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ayah-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .chip-btn.active-toggle {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #99d5bc;
+    }
+
+    .chip-btn.ai-chip {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #fde68a;
+    }
+
+    .arabic-ayah {
+      font-family: 'Amiri', serif;
+      font-size: 27px;
+      line-height: 2;
+      text-align: right;
+      direction: rtl;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    body.hide-arabic .arabic-ayah {
+      display: none;
+    }
+
+    .bangla-ayah {
+      font-size: 16px;
+      line-height: 1.65;
+      color: #1f2937;
+    }
+
+    /* AI Markdown Chat */
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .bubble {
+      padding: 14px 16px;
+      border-radius: 15px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .bubble-user {
+      background: var(--primary);
+      color: #ffffff;
+      align-self: flex-end;
+      max-width: 82%;
+      white-space: pre-wrap;
+    }
+
+    .bubble-ai {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      align-self: flex-start;
+      width: 100%;
+    }
+
+    .md-content h1,
+    .md-content h2,
+    .md-content h3,
+    .md-content h4 {
+      color: var(--primary);
+      margin: 10px 0 6px 0;
+      font-weight: 700;
+    }
+
+    .md-content p {
+      margin-bottom: 8px;
+    }
+
+    .md-content ul,
+    .md-content ol {
+      margin: 6px 0 10px 20px;
+    }
+
+    .md-content li {
+      margin-bottom: 4px;
+    }
+
+    .md-content blockquote {
+      border-left: 3px solid var(--primary);
+      background: var(--primary-tint);
+      padding: 8px 12px;
+      margin: 8px 0;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .md-content code {
+      background: #e5e7eb;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13.5px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .chat-form textarea {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      font-size: 15px;
+      min-height: 48px;
+      max-height: 130px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 18px;
+      height: 48px;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .loading-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      z-index: 200;
+    }
+
+    @media (min-width: 1080px) {
+      .feature-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .surah-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .mobile-header { display: flex; }
+      .bottom-nav { display: flex; }
+      .desktop-surah-search-wrap { display: none; }
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-content {
+        margin-left: 0;
+        max-width: 100%;
+        padding: 14px 14px 76px 14px;
+      }
+      .hero-ayah-card {
+        padding: 18px 16px;
+        gap: 14px;
+        border-radius: 14px;
+      }
+      .hero-meta {
+        min-width: 96px;
+        padding-right: 14px;
+      }
+      .hero-meta .surah-label {
+        font-size: 16.5px;
+      }
+      .hero-quote {
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .feature-card {
+        padding: 14px;
+        min-height: 132px;
+        border-radius: 14px;
+      }
+      .feature-card-top {
+        margin-bottom: 14px;
+      }
+      .feature-card h3 {
+        font-size: 16.5px;
+      }
+      .surah-grid {
+        grid-template-columns: 1fr;
+      }
+      .toast {
+        bottom: 72px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Top Header -->
+  <header class="mobile-header">
+    <div class="mobile-header-left">
+      <button class="hdr-icon-btn" onclick="toggleSidebar()" aria-label="মেনু">
+        <span class="material-symbols-rounded">menu</span>
+      </button>
+      <span class="mobile-header-title" id="mobileHeaderTitle">কুরআন অন্বেষণ</span>
+    </div>
+    <button class="hdr-icon-btn" id="mobileHeaderRightBtn" onclick="handleMobileHeaderAction()" style="display:none;" aria-label="অ্যাকশন">
+      <span class="material-symbols-rounded" id="mobileHeaderRightIcon">search</span>
+    </button>
+  </header>
+
+  <!-- Inline Mobile Search Bar -->
+  <div class="mobile-search-strip" id="mobileSearchStrip">
+    <span class="material-symbols-rounded" style="color:var(--primary); font-size:20px;" id="mobileSearchPrefixIcon">search</span>
+    <input type="text" id="mobileSearchInput" class="mobile-search-input" placeholder="সূরার নাম বা নম্বর খুঁজুন..." oninput="handleMobileSearchInput(this.value)" onkeydown="handleMobileSearchKey(event)">
+    <button class="search-action-btn" id="mobileSearchGoBtn" style="display:none;" onclick="jumpToSearchedAyah()">
+      <span>যান</span>
+    </button>
+    <button class="search-close-btn" onclick="closeMobileSearch()" aria-label="সার্চ বন্ধ করুন">
+      <span class="material-symbols-rounded" style="font-size:19px;">close</span>
+    </button>
+  </div>
+
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleSidebar()"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar / Drawer -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-box">
+        <div class="brand-title">কুরআন অন্বেষণ</div>
+      </div>
+
+      <nav class="side-nav">
+        <button class="side-btn active" id="snav-home" onclick="switchView('home'); closeSidebarMobile();">
+          <span class="material-symbols-rounded" style="font-size:20px;">home</span>
+          <span>হোম</span>
+        </button>
+        <button class="side-btn" id="snav-surahs" onclick="switchView('surahs'); closeSidebarMobile();">
+          <span class="material-symbols-rounded" style="font-size:20px;">menu_book</span>
+          <span>সকল সূরা</span>
+        </button>
+        <button class="side-btn" id="snav-bookmarks" onclick="switchView('bookmarks'); closeSidebarMobile();">
+          <span class="material-symbols-rounded" style="font-size:20px;">bookmark</span>
+          <span>বুকমার্ক</span>
+        </button>
+        <button class="side-btn" id="snav-notes" onclick="switchView('notes'); closeSidebarMobile();">
+          <span class="material-symbols-rounded" style="font-size:20px;">edit_note</span>
+          <span>নোটবুক</span>
+        </button>
+        <button class="side-btn" id="snav-ai" onclick="switchView('ai'); closeSidebarMobile();">
+          <span class="material-symbols-rounded" style="font-size:20px;">auto_awesome</span>
+          <span>AI সহকারী</span>
+        </button>
+      </nav>
+
+      <button class="install-side-btn" id="installSideBtn" onclick="triggerInstallApp()">
+        <span class="material-symbols-rounded" style="font-size:20px;">download</span>
+        <span>অ্যাপ ইনস্টল করুন</span>
+      </button>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <div class="content-inner">
+
+        <!-- PWA Install Prompt Banner -->
+        <div class="pwa-install-banner" id="pwaInstallBanner">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="material-symbols-rounded" style="color:var(--primary); font-size:24px;">install_mobile</span>
+            <div>
+              <strong style="font-size:15px; color:var(--primary); display:block;">অ্যাপ হিসেবে ইনস্টল করুন</strong>
+              <span style="font-size:12.5px; color:var(--text-muted);">হোম স্ক্রিন থেকে সরাসরি ব্যবহার করতে ইনস্টল করুন</span>
+            </div>
+          </div>
+          <button class="search-action-btn" onclick="triggerInstallApp()">ইনস্টল</button>
+        </div>
+
+        <!-- HOME VIEW -->
+        <section id="view-home" class="view active">
+          <div class="hero-ayah-card">
+            <div class="hero-meta">
+              <div class="kicker">আজকের আয়াত</div>
+              <div class="surah-label">আল-আ'রাফ</div>
+              <div class="ayah-label">আয়াত ১১৮</div>
+              <div class="accent-bar"></div>
+            </div>
+            <div class="hero-body">
+              <div class="hero-quote">“প্রকৃত সত্য প্রকাশ হয়ে গেল, তারা যা সাজিয়েছিল তা নিষ্ফল হয়ে গেল।”</div>
+              <div class="hero-actions">
+                <button class="hero-link-btn" onclick="openSurah(7)">
+                  <span>সূরা পড়ুন</span>
+                  <span class="material-symbols-rounded" style="font-size:18px;">arrow_forward</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feature-card" onclick="switchView('surahs')">
+              <div class="feature-card-top">
+                <div class="sq-icon sq-green">
+                  <span class="material-symbols-rounded">menu_book</span>
+                </div>
+                <span class="material-symbols-rounded" style="color:#9ca3af; font-size:20px;">arrow_forward</span>
+              </div>
+              <div>
+                <h3>সূরাসমূহ</h3>
+                <p>১১৪টি সূরা</p>
+              </div>
+            </div>
+
+            <div class="feature-card" onclick="switchView('bookmarks')">
+              <div class="feature-card-top">
+                <div class="sq-icon sq-rose">
+                  <span class="material-symbols-rounded">bookmark</span>
+                </div>
+                <span class="material-symbols-rounded" style="color:#9ca3af; font-size:20px;">arrow_forward</span>
+              </div>
+              <div>
+                <h3>বুকমার্ক</h3>
+                <p>প্রিয় আয়াতসমূহ</p>
+              </div>
+            </div>
+
+            <div class="feature-card" onclick="switchView('notes')">
+              <div class="feature-card-top">
+                <div class="sq-icon sq-green">
+                  <span class="material-symbols-rounded">edit_note</span>
+                </div>
+                <span class="material-symbols-rounded" style="color:#9ca3af; font-size:20px;">arrow_forward</span>
+              </div>
+              <div>
+                <h3>নোটবুক</h3>
+                <p>ব্যক্তিগত নোট</p>
+              </div>
+            </div>
+
+            <div class="feature-card ai-highlight" onclick="switchView('ai')">
+              <div class="feature-card-top">
+                <div class="sq-icon sq-rose">
+                  <span class="material-symbols-rounded">auto_awesome</span>
+                </div>
+                <span class="material-symbols-rounded" style="color:#6b7280; font-size:20px;">arrow_forward</span>
+              </div>
+              <div>
+                <h3>AI সহকারী</h3>
+                <p>কুরআন নিয়ে জিজ্ঞাসা</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-row-head">
+            <span class="section-heading">সাম্প্রতিক পড়া</span>
+            <button class="see-all-link" onclick="switchView('surahs')">
+              <span>সব দেখুন</span>
+              <span class="material-symbols-rounded" style="font-size:17px;">arrow_forward</span>
+            </button>
+          </div>
+
+          <div id="recentReadingBox">
+            <div class="recent-card" onclick="openSurah(2)">
+              <div class="recent-left">
+                <div class="recent-num-box">২</div>
+                <div>
+                  <div class="recent-title">আল-বাকারা</div>
+                  <div class="recent-sub">২৮৬ আয়াত • মাদানি</div>
+                </div>
+              </div>
+              <span class="material-symbols-rounded" style="color:#9ca3af;">chevron_right</span>
+            </div>
+
+            <div class="recent-card" onclick="openSurah(7)">
+              <div class="recent-left">
+                <div class="recent-num-box">৭</div>
+                <div>
+                  <div class="recent-title">আল-আ'রাফ</div>
+                  <div class="recent-sub">২০৬ আয়াত • মাক্কি</div>
+                </div>
+              </div>
+              <span class="material-symbols-rounded" style="color:#9ca3af;">chevron_right</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SURAHS VIEW -->
+        <section id="view-surahs" class="view">
+          <div class="desktop-surah-search-wrap">
+            <input type="text" id="surahSearch" class="search-input" placeholder="সূরার বাংলা/ইংরেজি নাম বা নম্বর লিখে খুঁজুন..." onkeyup="filterSurahs()">
+          </div>
+          <div id="surahListBox" class="loading-box">সূরার তালিকা লোড হচ্ছে...</div>
+        </section>
+
+        <!-- READER VIEW -->
+        <section id="view-reader" class="view">
+          <div class="panel-card reader-toolbar">
+            <button class="chip-btn" onclick="switchView('surahs')">
+              <span class="material-symbols-rounded" style="font-size:17px;">arrow_back</span> সকল সূরায় ফিরুন
+            </button>
+            <strong id="readerTitleInfo" style="color:var(--primary); font-size:16px;"></strong>
+            <button class="chip-btn active-toggle" id="arabicToggleBtn" onclick="toggleArabicText()">
+              <span class="material-symbols-rounded" style="font-size:17px;" id="arabicToggleIcon">visibility</span>
+              <span id="arabicToggleLabel">আরবি চালু</span>
+            </button>
+          </div>
+          <div id="ayahListBox" class="loading-box">আয়াত ও অনুবাদ লোড হচ্ছে...</div>
+        </section>
+
+        <!-- AI ASSISTANT VIEW -->
+        <section id="view-ai" class="view">
+          <div class="panel-card">
+            <h3 style="font-size:19px; color:var(--primary); margin-bottom:4px;">AI সহকারী</h3>
+            <p style="font-size:14px; color:var(--text-muted); margin-bottom:12px;">কুরআনের যেকোনো আয়াত বা বিষয় নিয়ে প্রশ্ন করুন। উত্তর মার্কডাউন ফরম্যাটে ও নির্ভরযোগ্য রেফারেন্সসহ উপস্থাপিত হবে।</p>
+
+            <div id="aiContextBar" style="display:none; background:var(--primary-tint); border:1px solid #99d5bc; padding:10px 14px; border-radius:12px; margin-bottom:12px; font-size:13.5px; color:var(--primary);">
+              <strong>নির্বাচিত আয়াত:</strong> <span id="aiContextLabel"></span>
+              <span style="float:right; cursor:pointer; font-weight:700;" onclick="clearAiContext()">✕</span>
+            </div>
+
+            <div class="chat-list" id="chatList">
+              <div class="bubble bubble-ai md-content">
+                <h3>আসসালামু আলাইকুম</h3>
+                <p>কুরআনের যেকোনো আয়াত, শানে নুযূল বা বিষয়ভিত্তিক প্রশ্ন করুন। আমি <strong>কুরআনের রেফারেন্স ও নির্ভরযোগ্য তাফসীরের আলোকে</strong> মার্কডাউন আকারে উত্তর দেব।</p>
+              </div>
+            </div>
+
+            <div class="chat-form">
+              <textarea id="aiInput" placeholder="আপনার প্রশ্ন লিখুন..." onkeydown="handleAiEnter(event)"></textarea>
+              <button class="primary-btn" onclick="sendAiPrompt()">
+                <span class="material-symbols-rounded">send</span>
+                <span>পাঠান</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- BOOKMARKS VIEW -->
+        <section id="view-bookmarks" class="view">
+          <div class="panel-card">
+            <h3 style="font-size:19px; color:var(--primary);">বুকমার্ক</h3>
+            <p style="font-size:14px; color:var(--text-muted);">আপনার গুগল শিটে সংরক্ষিত প্রিয় আয়াতসমূহ</p>
+          </div>
+          <div id="bookmarksBox" class="loading-box">বুকমার্ক লোড হচ্ছে...</div>
+        </section>
+
+        <!-- NOTES VIEW -->
+        <section id="view-notes" class="view">
+          <div class="panel-card">
+            <h3 style="font-size:19px; color:var(--primary); margin-bottom:12px;">নোটবুক</h3>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+              <input type="text" id="noteTitle" class="search-input" style="margin-bottom:10px;" placeholder="নোটের শিরোনাম">
+              <input type="text" id="noteRef" class="search-input" style="margin-bottom:10px;" placeholder="সূরা ও আয়াত রেফারেন্স (ঐচ্ছিক)">
+            </div>
+            <textarea id="noteBody" class="search-input" style="height:105px; resize:vertical; margin-bottom:12px;" placeholder="আপনার নোট লিখুন (মার্কডাউন সাপোর্টেড)..."></textarea>
+            <button class="primary-btn" onclick="saveNoteItem()">
+              <span class="material-symbols-rounded">save</span>
+              <span>নোট সংরক্ষণ করুন</span>
+            </button>
+          </div>
+          <div id="notesBox" class="loading-box">নোট লোড হচ্ছে...</div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" id="bnav-home" onclick="switchView('home')">
+      <span class="material-symbols-rounded" style="font-size:21px;">home</span>
+      <span>হোম</span>
+    </button>
+    <button class="bnav-btn" id="bnav-surahs" onclick="switchView('surahs')">
+      <span class="material-symbols-rounded" style="font-size:21px;">menu_book</span>
+      <span>সূরা</span>
+    </button>
+    <button class="bnav-btn" id="bnav-bookmarks" onclick="switchView('bookmarks')">
+      <span class="material-symbols-rounded" style="font-size:21px;">bookmark</span>
+      <span>বুকমার্ক</span>
+    </button>
+    <button class="bnav-btn" id="bnav-notes" onclick="switchView('notes')">
+      <span class="material-symbols-rounded" style="font-size:21px;">edit_note</span>
+      <span>নোটবুক</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbykVXQqAb2qrsq-ja6WwmRh42-IGDwDb9aKlWlXX4_YapagtHdrP2ESbq6ncFn2ICDxlg/exec';
+
+    const BANGLA_SURAH_NAMES = {
+      1: 'আল-ফাতিহা', 2: 'আল-বাকারা', 3: 'আলে ইমরান', 4: 'আন-নিসা', 5: 'আল-মায়িদাহ',
+      6: 'আল-আনআম', 7: 'আল-আ\'রাফ', 8: 'আল-আনফাল', 9: 'আত-তাওবাহ', 10: 'ইউনুস',
+      11: 'হুদ', 12: 'ইউসুফ', 13: 'আর-রা\'দ', 14: 'ইবরাহীম', 15: 'আল-হিজর',
+      16: 'আন-নাহল', 17: 'বনী ইসরাঈল', 18: 'আল-কাহফ', 19: 'মারইয়াম', 20: 'ত্ব-হা',
+      21: 'আল-আম্বিয়া', 22: 'আল-হজ্জ', 23: 'আল-মু\'মিনুন', 24: 'আন-নূর', 25: 'আল-ফুরকান',
+      26: 'আশ-শুআরা', 27: 'আন-নামল', 28: 'আল-কাসাস', 29: 'আল-আনকাবূত', 30: 'আর-রূম',
+      31: 'লুকমান', 32: 'আস-সাজদাহ', 33: 'আল-আহযাব', 34: 'সাবা', 35: 'ফাতির',
+      36: 'ইয়াসীন', 37: 'আস-সাফফাত', 38: 'সোয়াদ', 39: 'আয-যুমার', 40: 'আল-মু\'মিন',
+      41: 'হা-মীম সাজদাহ', 42: 'আশ-শূরা', 43: 'আয-যুখরুফ', 44: 'আদ-দুখান', 45: 'আল-জাসিয়া',
+      46: 'আল-আহকাফ', 47: 'মুহাম্মাদ', 48: 'আল-ফাতহ', 49: 'আল-হুজুরাত', 50: 'ক্বাফ',
+      51: 'আয-যারিয়াত', 52: 'আত-তূর', 53: 'আন-নাজম', 54: 'আল-ক্বামার', 55: 'আর-রাহমান',
+      56: 'আল-ওয়াকিয়াহ', 57: 'আল-হাদীদ', 58: 'আল-মুজাদালাহ', 59: 'আল-হাশর', 60: 'আল-মুমতাহিনাহ',
+      61: 'আস-সফ', 62: 'আল-জুমুআহ', 63: 'আল-মুনাফিকূন', 64: 'আত-তাগাবুন', 65: 'আত-তালাক',
+      66: 'আত-তাহরীম', 67: 'আল-মুলক', 68: 'আল-কলম', 69: 'আল-হাক্কাহ', 70: 'আল-মাআরিজ',
+      71: 'নূহ', 72: 'আল-জিন', 73: 'আল-মুযযাম্মিল', 74: 'আল-মুদ্দাসসির', 75: 'আল-ক্বিয়ামাহ',
+      76: 'আদ-দাহর', 77: 'আল-মুরসালাত', 78: 'আন-নাবা', 79: 'আন-নাযিয়াত', 80: 'আবাসা',
+      81: 'আত-তাকভীর', 82: 'আল-ইনফিতার', 83: 'আত-তাতফীফ', 84: 'আল-ইনশিকাক', 85: 'আল-বুরুজ',
+      86: 'আত-তারিক', 87: 'আল-আ\'লা', 88: 'আল-গাশিয়াহ', 89: 'আল-ফাজর', 90: 'আল-বালাদ',
+      91: 'আশ-শামস', 92: 'আল-লাইল', 93: 'আদ-দুহা', 94: 'আল-ইনশিরাহ', 95: 'আত-তীন',
+      96: 'আল-আলাক', 97: 'আল-ক্বদর', 98: 'আল-বাইয়্যিনাহ', 99: 'আয-যিলযাল', 100: 'আল-আদিয়াত',
+      101: 'আল-ক্বারিয়াহ', 102: 'আত-তাকাসুর', 103: 'আল-আসর', 104: 'আল-হুমাযাহ', 105: 'আল-ফীল',
+      106: 'কুরাইশ', 107: 'আল-মাঊন', 108: 'আল-কাওসার', 109: 'আল-কাফিরূন', 110: 'আন-নাসর',
+      111: 'আল-লাহাব', 112: 'আল-ইখলাস', 113: 'আল-ফালাক', 114: 'আন-নাস'
+    };
+
+    let allSurahs = [];
+    let currentAyahs = [];
+    let activeSurah = { no: 1, name: 'আল-ফাতিহা' };
+    let activeAiContext = '';
+    let translationEd = 'bn.bengali';
+    let currentActiveView = 'home';
+    let isArabicVisible = true;
+    let deferredInstallPrompt = null;
+
+    if (typeof marked !== 'undefined') {
+      marked.setOptions({ breaks: true, gfm: true });
+    }
+
+    // Register Service Worker for Real PWA Installation
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('pwaInstallBanner').style.display = 'flex';
+      document.getElementById('installSideBtn').style.display = 'flex';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      document.getElementById('pwaInstallBanner').style.display = 'none';
+      document.getElementById('installSideBtn').style.display = 'none';
+      notify('অ্যাপটি সফলভাবে ইনস্টল হয়েছে!');
+    });
+
+    async function triggerInstallApp() {
+      if (!deferredInstallPrompt) {
+        notify('ব্রাউজার মেনু থেকে Install App সিলেক্ট করুন');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const result = await deferredInstallPrompt.userChoice;
+      if (result.outcome === 'accepted') {
+        document.getElementById('pwaInstallBanner').style.display = 'none';
+      }
+      deferredInstallPrompt = null;
+    }
+
+    // Backend API Connector (Works on Vercel & GAS)
+    async function callBackendGet(action) {
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE') return null;
+      const res = await fetch(`${GAS_WEB_APP_URL}?action=${encodeURIComponent(action)}`);
+      return await res.json();
+    }
+
+    async function callBackendPost(payload) {
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE') {
+        return { status: 'error', message: 'Apps Script Web App URL যুক্ত করা হয়নি' };
+      }
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    window.onload = function () {
+      loadSurahs();
+      loadConfigData();
+      loadHistoryData();
+    };
+
+    function getBanglaSurahName(no, fallback) {
+      return BANGLA_SURAH_NAMES[no] || fallback || `সূরা ${no}`;
+    }
+
+    function notify(msg) {
+      const box = document.getElementById('toastBox');
+      box.innerText = msg;
+      box.style.display = 'block';
+      setTimeout(() => { box.style.display = 'none'; }, 2800);
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('drawerOverlay');
+      const isOpen = sb.classList.contains('open');
+      if (isOpen) {
+        sb.classList.remove('open');
+        ov.style.display = 'none';
+      } else {
+        sb.classList.add('open');
+        ov.style.display = 'block';
+      }
+    }
+
+    function closeSidebarMobile() {
+      if (window.innerWidth <= 820) {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('drawerOverlay').style.display = 'none';
+      }
+    }
+
+    function updateMobileHeaderRightBtn(viewName) {
+      const btn = document.getElementById('mobileHeaderRightBtn');
+      const icon = document.getElementById('mobileHeaderRightIcon');
+      if (viewName === 'surahs' || viewName === 'reader') {
+        btn.style.display = 'inline-flex';
+        btn.setAttribute('aria-label', viewName === 'surahs' ? 'সূরা খুঁজুন' : 'আয়াত খুঁজুন');
+        icon.innerText = 'search';
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+    function handleMobileHeaderAction() {
+      const strip = document.getElementById('mobileSearchStrip');
+      const input = document.getElementById('mobileSearchInput');
+      const goBtn = document.getElementById('mobileSearchGoBtn');
+
+      if (currentActiveView === 'surahs') {
+        input.type = 'text';
+        input.placeholder = 'সূরার নাম বা নম্বর খুঁজুন...';
+        goBtn.style.display = 'none';
+      } else if (currentActiveView === 'reader') {
+        input.type = 'number';
+        input.min = '1';
+        input.max = currentAyahs.length || '286';
+        input.placeholder = `আয়াত নম্বর লিখুন (১ - ${currentAyahs.length || 'শেষ'})...`;
+        goBtn.style.display = 'inline-flex';
+      } else {
+        return;
+      }
+
+      if (strip.classList.contains('open')) {
+        input.focus();
+      } else {
+        input.value = '';
+        strip.classList.add('open');
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function closeMobileSearch() {
+      const strip = document.getElementById('mobileSearchStrip');
+      const input = document.getElementById('mobileSearchInput');
+      strip.classList.remove('open');
+      if (currentActiveView === 'surahs' && input.value) {
+        input.value = '';
+        document.getElementById('surahSearch').value = '';
+        renderSurahGrid(allSurahs);
+      } else {
+        input.value = '';
+      }
+    }
+
+    function handleMobileSearchInput(val) {
+      if (currentActiveView === 'surahs') {
+        document.getElementById('surahSearch').value = val;
+        filterSurahs();
+      }
+    }
+
+    function handleMobileSearchKey(e) {
+      if (e.key === 'Enter' && currentActiveView === 'reader') {
+        e.preventDefault();
+        jumpToSearchedAyah();
+      }
+    }
+
+    function jumpToSearchedAyah() {
+      const raw = document.getElementById('mobileSearchInput').value.trim();
+      const ayahNum = parseInt(raw, 10);
+      if (!ayahNum || ayahNum < 1) {
+        notify('সঠিক আয়াত নম্বর লিখুন');
+        return;
+      }
+      const targetEl = document.getElementById('ayah-item-' + ayahNum);
+      if (!targetEl) {
+        notify(`এই সূরায় ${ayahNum} নম্বর আয়াত নেই`);
+        return;
+      }
+      document.getElementById('mobileSearchStrip').classList.remove('open');
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      targetEl.classList.add('highlighted');
+      setTimeout(() => targetEl.classList.remove('highlighted'), 2200);
+    }
+
+    function toggleArabicText() {
+      isArabicVisible = !isArabicVisible;
+      document.body.classList.toggle('hide-arabic', !isArabicVisible);
+      const btn = document.getElementById('arabicToggleBtn');
+      const icon = document.getElementById('arabicToggleIcon');
+      const label = document.getElementById('arabicToggleLabel');
+      if (isArabicVisible) {
+        btn.classList.add('active-toggle');
+        icon.innerText = 'visibility';
+        label.innerText = 'আরবি চালু';
+      } else {
+        btn.classList.remove('active-toggle');
+        icon.innerText = 'visibility_off';
+        label.innerText = 'আরবি বন্ধ';
+      }
+    }
+
+    function switchView(name) {
+      currentActiveView = name;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const el = document.getElementById('view-' + name);
+      if (el) el.classList.add('active');
+
+      document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
+      const navBtn = document.getElementById('snav-' + name);
+      if (navBtn) navBtn.classList.add('active');
+
+      document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+      const bNavBtn = document.getElementById('bnav-' + name);
+      if (bNavBtn) bNavBtn.classList.add('active');
+
+      document.getElementById('mobileSearchStrip').classList.remove('open');
+      updateMobileHeaderRightBtn(name);
+
+      const titles = {
+        home: 'কুরআন অন্বেষণ',
+        surahs: 'সূরাসমূহ',
+        reader: activeSurah.name ? `সূরা ${activeSurah.name}` : 'সূরা পাঠ',
+        ai: 'AI সহকারী',
+        bookmarks: 'বুকমার্ক',
+        notes: 'নোটবুক'
+      };
+      document.getElementById('mobileHeaderTitle').innerText = titles[name] || 'কুরআন অন্বেষণ';
+
+      window.scrollTo(0, 0);
+
+      if (name === 'bookmarks') loadBookmarksData();
+      if (name === 'notes') loadNotesData();
+    }
+
+    async function loadConfigData() {
+      try {
+        const cfg = await callBackendGet('getConfig');
+        if (cfg && cfg.TRANSLATION_EDITION) {
+          translationEd = cfg.TRANSLATION_EDITION;
+        }
+      } catch (e) {}
+    }
+
+    async function loadSurahs() {
+      try {
+        const res = await fetch('https://api.alquran.cloud/v1/surah');
+        const json = await res.json();
+        if (json.code === 200) {
+          allSurahs = json.data.map(s => ({
+            ...s,
+            banglaName: getBanglaSurahName(s.number, s.englishName)
+          }));
+          renderSurahGrid(allSurahs);
+        }
+      } catch (e) {
+        document.getElementById('surahListBox').innerText = 'সূরা লোড করতে সমস্যা হয়েছে।';
+      }
+    }
+
+    function renderSurahGrid(list) {
+      const box = document.getElementById('surahListBox');
+      box.className = 'surah-grid';
+      if (!list || list.length === 0) {
+        box.className = 'loading-box';
+        box.innerText = 'কোনো সূরা পাওয়া যায়নি।';
+        return;
+      }
+      box.innerHTML = list.map(s => {
+        const bnName = s.banglaName || getBanglaSurahName(s.number, s.englishName);
+        return `
+          <div class="surah-row" onclick="openSurah(${s.number})">
+            <div class="surah-left">
+              <div class="surah-badge-num">${s.number}</div>
+              <div>
+                <h4>${bnName}</h4>
+                <p>${s.numberOfAyahs} আয়াত • ${s.revelationType === 'Meccan' ? 'মাক্কী' : 'মাদানী'}</p>
+              </div>
+            </div>
+            <div class="surah-ar">${s.name}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterSurahs() {
+      const q = document.getElementById('surahSearch').value.toLowerCase().trim();
+      const filtered = allSurahs.filter(s =>
+        (s.banglaName && s.banglaName.toLowerCase().includes(q)) ||
+        s.englishName.toLowerCase().includes(q) ||
+        s.name.includes(q) ||
+        s.number.toString().includes(q)
+      );
+      renderSurahGrid(filtered);
+    }
+
+    async function openSurah(surahNo) {
+      const bnName = getBanglaSurahName(surahNo);
+      activeSurah = { no: surahNo, name: bnName };
+      switchView('reader');
+      document.getElementById('readerTitleInfo').innerText = `সূরা ${bnName}`;
+      const box = document.getElementById('ayahListBox');
+      box.className = 'loading-box';
+      box.innerText = 'আয়াত ও অনুবাদ লোড হচ্ছে...';
+
+      callBackendPost({ action: 'updateHistory', surahNo, surahName: bnName, lastAyah: 1 }).catch(() => {});
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNo}/editions/quran-uthmani,${translationEd}`);
+        const json = await res.json();
+        if (json.code === 200) {
+          const ar = json.data[0].ayahs;
+          const bn = json.data[1].ayahs;
+          document.getElementById('readerTitleInfo').innerText = `সূরা ${bnName} (${ar.length} আয়াত)`;
+          currentAyahs = ar.map((a, idx) => ({
+            num: a.numberInSurah,
+            arabic: a.text,
+            bangla: bn[idx].text
+          }));
+
+          box.className = '';
+          box.innerHTML = currentAyahs.map((item, idx) => `
+            <div class="ayah-box" id="ayah-item-${item.num}">
+              <div class="ayah-head">
+                <span class="ayah-pill">আয়াত ${surahNo}:${item.num}</span>
+                <div style="display:flex; gap:8px;">
+                  <button class="chip-btn" onclick="saveAyahBookmark(${idx})">
+                    <span class="material-symbols-rounded" style="font-size:16px;">bookmark_add</span> সেভ
+                  </button>
+                  <button class="chip-btn ai-chip" onclick="explainAyahWithAI(${idx})">
+                    <span class="material-symbols-rounded" style="font-size:16px;">auto_awesome</span> AI ব্যাখ্যা
+                  </button>
+                </div>
+              </div>
+              <div class="arabic-ayah">${item.arabic}</div>
+              <div class="bangla-ayah">${item.bangla}</div>
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        box.innerText = 'আয়াত লোড করতে সমস্যা হয়েছে।';
+      }
+    }
+
+    async function saveAyahBookmark(idx) {
+      const item = currentAyahs[idx];
+      if (!item) return;
+      notify('বুকমার্ক সংরক্ষণ করা হচ্ছে...');
+      try {
+        const res = await callBackendPost({
+          action: 'saveBookmark',
+          data: {
+            surahNo: activeSurah.no,
+            surahName: activeSurah.name,
+            ayahNo: item.num,
+            arabic: item.arabic,
+            translation: item.bangla
+          }
+        });
+        notify(res.message || 'সংরক্ষিত হয়েছে');
+      } catch (e) {
+        notify('বুকমার্ক সংরক্ষণে সমস্যা হয়েছে');
+      }
+    }
+
+    async function loadBookmarksData() {
+      const box = document.getElementById('bookmarksBox');
+      box.className = 'loading-box';
+      box.innerText = 'বুকমার্ক লোড হচ্ছে...';
+      try {
+        const list = await callBackendGet('getBookmarks');
+        box.className = '';
+        if (!list || list.length === 0) {
+          box.innerHTML = `<div class="panel-card" style="text-align:center; color:var(--text-muted);">কোনো বুকমার্ক সংরক্ষিত নেই।</div>`;
+          return;
+        }
+        box.innerHTML = list.map(b => {
+          const bnName = getBanglaSurahName(b.surahNo, b.surahName);
+          return `
+            <div class="ayah-box">
+              <div class="ayah-head">
+                <span class="ayah-pill">${bnName} • আয়াত ${b.ayahNo}</span>
+                <button class="chip-btn" style="color:#dc2626;" onclick="deleteBookmarkItem('${b.id}')">মুছুন</button>
+              </div>
+              <div class="arabic-ayah" style="font-size:24px;">${b.arabic}</div>
+              <div class="bangla-ayah">${b.translation}</div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        box.innerText = 'বুকমার্ক লোড করতে সমস্যা হয়েছে।';
+      }
+    }
+
+    async function deleteBookmarkItem(id) {
+      try {
+        await callBackendPost({ action: 'deleteBookmark', id });
+        notify('বুকমার্ক মুছে ফেলা হয়েছে');
+        loadBookmarksData();
+      } catch (e) {
+        notify('মুছতে সমস্যা হয়েছে');
+      }
+    }
+
+    function explainAyahWithAI(idx) {
+      const item = currentAyahs[idx];
+      if (!item) return;
+      activeAiContext = `${activeSurah.name} (${activeSurah.no}:${item.num}) - "${item.bangla}"`;
+      document.getElementById('aiContextLabel').innerText = activeAiContext;
+      document.getElementById('aiContextBar').style.display = 'block';
+      document.getElementById('aiInput').value = 'এই আয়াতটির শানে নুযূল, মূল শিক্ষা এবং নির্ভরযোগ্য তাফসীরের আলোকে মার্কডাউন ফরম্যাটে ব্যাখ্যা দিন।';
+      switchView('ai');
+    }
+
+    function clearAiContext() {
+      activeAiContext = '';
+      document.getElementById('aiContextBar').style.display = 'none';
+    }
+
+    function handleAiEnter(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendAiPrompt();
+      }
+    }
+
+    function toMarkdownHtml(text) {
+      if (typeof marked !== 'undefined') {
+        return marked.parse(text);
+      }
+      return text.replace(/\n/g, '<br>');
+    }
+
+    function copyBubbleText(btn) {
+      const container = btn.closest('.bubble-ai').querySelector('.md-content');
+      if (!container) return;
+      navigator.clipboard.writeText(container.innerText).then(() => {
+        notify('উত্তর কপি করা হয়েছে');
+      });
+    }
+
+    async function sendAiPrompt() {
+      const input = document.getElementById('aiInput');
+      const prompt = input.value.trim();
+      if (!prompt) return;
+
+      const list = document.getElementById('chatList');
+      const safeUser = prompt.replace(/</g, '<').replace(/>/g, '>');
+      list.innerHTML += `<div class="bubble bubble-user">${safeUser}</div>`;
+      input.value = '';
+
+      const loadId = 'ai-wait-' + Date.now();
+      list.innerHTML += `
+        <div class="bubble bubble-ai" id="${loadId}">
+          <div class="md-content"><p>রেফারেন্স যাচাই করে মার্কডাউন উত্তর তৈরি হচ্ছে...</p></div>
+        </div>`;
+      list.scrollTop = list.scrollHeight;
+
+      try {
+        const res = await callBackendPost({
+          action: 'askQuranAI',
+          promptText: prompt,
+          contextAyah: activeAiContext
+        });
+        const replyText = res.reply || res.message || 'উত্তর পাওয়া যায়নি।';
+        const el = document.getElementById(loadId);
+        el.innerHTML = `
+          <div class="md-content">${toMarkdownHtml(replyText)}</div>
+          <div style="display:flex; justify-content:flex-end; margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
+            <button class="chip-btn" onclick="copyBubbleText(this)">
+              <span class="material-symbols-rounded" style="font-size:15px;">content_copy</span> কপি করুন
+            </button>
+          </div>
+        `;
+      } catch (e) {
+        document.getElementById(loadId).innerHTML = `<div class="md-content"><p>সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি।</p></div>`;
+      }
+      list.scrollTop = list.scrollHeight;
+    }
+
+    async function saveNoteItem() {
+      const title = document.getElementById('noteTitle').value.trim();
+      const surahRef = document.getElementById('noteRef').value.trim();
+      const content = document.getElementById('noteBody').value.trim();
+
+      if (!title || !content) {
+        notify('শিরোনাম এবং নোটের বিষয়বস্তু লিখুন');
+        return;
+      }
+
+      notify('নোট সংরক্ষণ করা হচ্ছে...');
+      try {
+        const res = await callBackendPost({
+          action: 'saveNote',
+          data: { title, surahRef, content }
+        });
+        notify(res.message || 'নোট সংরক্ষিত হয়েছে');
+        document.getElementById('noteTitle').value = '';
+        document.getElementById('noteRef').value = '';
+        document.getElementById('noteBody').value = '';
+        loadNotesData();
+      } catch (e) {
+        notify('নোট সংরক্ষণে সমস্যা হয়েছে');
+      }
+    }
+
+    async function loadNotesData() {
+      const box = document.getElementById('notesBox');
+      box.className = 'loading-box';
+      box.innerText = 'নোট লোড হচ্ছে...';
+      try {
+        const list = await callBackendGet('getNotes');
+        box.className = '';
+        if (!list || list.length === 0) {
+          box.innerHTML = `<div class="panel-card" style="text-align:center; color:var(--text-muted);">কোনো নোট সংরক্ষিত নেই।</div>`;
+          return;
+        }
+        box.innerHTML = list.map(n => `
+          <div class="panel-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px; gap:10px;">
+              <h4 style="color:var(--primary); font-size:17px;">${n.title}</h4>
+              <span style="font-size:13px; color:var(--text-muted);">${n.surahRef || ''}</span>
+            </div>
+            <div class="md-content">${toMarkdownHtml(n.content)}</div>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:10px;">${n.timestamp}</p>
+          </div>
+        `).join('');
+      } catch (e) {
+        box.innerText = 'নোট লোড করতে সমস্যা হয়েছে।';
+      }
+    }
+
+    async function loadHistoryData() {
+      try {
+        const last = await callBackendGet('getLastRead');
+        if (last && last.surahNo) {
+          const bnName = getBanglaSurahName(last.surahNo, last.surahName);
+          document.getElementById('recentReadingBox').innerHTML = `
+            <div class="recent-card" onclick="openSurah(${last.surahNo})">
+              <div class="recent-left">
+                <div class="recent-num-box">${last.surahNo}</div>
+                <div>
+                  <div class="recent-title">${bnName}</div>
+                  <div class="recent-sub">সর্বশেষ পঠিত • ${last.timestamp}</div>
+                </div>
+              </div>
+              <span class="material-symbols-rounded" style="color:#9ca3af;">chevron_right</span>
+            </div>
+          `;
+        }
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
